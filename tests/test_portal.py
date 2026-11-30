@@ -278,9 +278,11 @@ def test_each_supporting_document_is_listed_before_the_next(configured):
         page = pw.chromium.launch().new_page()
         page.set_default_timeout(5000)
         page.set_content(DOCS_PAGE)
-        atf._run_steps(page, block, atf._row_context(atf.load_trust(), atf.load_rows()[0]), False, [])
+        ctx = atf._row_context(atf.load_trust(), atf.load_rows()[0])
+        atf._run_steps(page, block, ctx, False, [])
         rows = page.evaluate("[...document.querySelectorAll('#docs tr')].map(r => r.innerText.replace(/\\s+/g, ' ').trim())")
-    assert rows == ["printer.jpg 3D PRINTER", "it's filament.jpg FILAMENT"]
+    stamp = ctx["_upload_stamp"]
+    assert rows == [f"printer_{stamp}.jpg 3D PRINTER", f"it's filament_{stamp}.jpg FILAMENT"]
 
 
 def test_races_from_settings():

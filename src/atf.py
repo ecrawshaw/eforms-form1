@@ -39,6 +39,7 @@ import argparse
 import base64
 import csv
 import json
+import mimetypes
 import os
 import re
 from datetime import date, datetime
@@ -1795,6 +1796,32 @@ def resolve_pending(serial, number=None):
     save_rows(rows)
 
 
+def _emit_validation_errors(page):
+    """Read visible page messages, excluding form controls and their values."""
+    read_text = """roots => roots.map(root => {
+        const parts = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const node = walker.currentNode, el = node.parentElement;
+            if (!el || el.closest('input, textarea, select, [contenteditable], script, style')) continue;
+            const style = getComputedStyle(el), range = document.createRange();
+            range.selectNodeContents(node);
+            if (style.visibility !== 'hidden' && style.visibility !== 'collapse' && range.getClientRects().length)
+                parts.push(node.textContent.trim());
+        }
+        return parts.filter(Boolean).join(' ');
+    }).filter(Boolean)"""
+    for selector in ('[role="alert"], [class*="error" i], [class*="alert" i], [class*="validation" i]',
+                     'main, [role="main"], #main-content, #content', 'body'):
+        try:
+            messages = page.locator(selector).evaluate_all(read_text)
+        except Exception:
+            continue  # diagnostics must never interfere with the submit gate
+        text = "\n".join(dict.fromkeys(messages)).strip()
+        if text:
+            emit("error", f"eForms says: {text[:1500]}")
+            return
+
+
 def _submit(page, item, bad, rows, idx, length="", force=False):
     """Opt-in: tick the certification and click Sign & Submit. You still enter the emailed code and your PIN."""
     if bad:
@@ -1806,12 +1833,16 @@ def _submit(page, item, bad, rows, idx, length="", force=False):
     try:
         page.locator("#signed").wait_for(timeout=20000)
     except Exception:
-        emit("error", "*** NOT submitting: never reached the Certify page. ***"); return
+        emit("error", "*** NOT submitting: never reached the Certify page. ***")
+        _emit_validation_errors(page)
+        return
     # Go on as soon as the portal says so (it used to be a fixed 1.5 s, which a slow validation would also have missed).
     try:
         page.get_by_text("The application has validated successfully").first.wait_for(state="attached", timeout=15000)
     except Exception:
-        emit("error", "*** NOT submitting: Certify page does not say 'validated successfully'. ***"); return
+        emit("error", "*** NOT submitting: Certify page does not say 'validated successfully'. ***")
+        _emit_validation_errors(page)
+        return
     _tick(page, "#signed")
     # From here on the application may get filed: mark the row pending first, so a crash, timeout or Ctrl-C
     # can't leave it looking unfiled (and get it filed twice by the next run). With a server, only once it confirmed.
@@ -3699,11 +3730,18 @@ def _run_steps(page, steps, ctx_vals, dry, bad, skip_tags=()):
     """Execute mapping steps. Raises on failure; read-back mismatches are appended to `bad`.
     Steps whose `tag` is in skip_tags are left out (e.g. tag: ssn with --skip-ssn). With dry, page may be None."""
     global _current_step, _picks
+    if not dry and "_upload_stamp" not in ctx_vals:
+        # Shared by nested/repeated steps; a fresh row context starts a fresh attempt.
+        ctx_vals["_upload_stamp"] = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     for s in steps:  # {selector, action: fill|select|check|click|upload|..., value: "{key}" or literal}
         act = s["action"]
         if s.get("only") and s["only"] != ctx_vals.get("applicant_type", "trust"):  # trust-only / individual-only
             continue  # (before formatting: an individual has no {trust_name})
         val = str(s.get("value", "")).format(**ctx_vals) if s.get("value") else None
+        if act == "upload":
+            path = Path(val)
+            name = path.name if dry else f"{path.stem}_{ctx_vals['_upload_stamp']}{path.suffix}"
+            ctx_vals["upload_name"] = json.dumps(name)  # quoted for mapping's :has-text() waits
         sel = s["selector"].format(**ctx_vals) if s.get("selector") else None  # e.g. :has-text('{rp_race}')
         if act == "section":  # progress marker only
             emit("section", f"--- {val} ---", name=val)
@@ -3764,7 +3802,9 @@ def _run_steps(page, steps, ctx_vals, dry, bad, skip_tags=()):
                 raise NoSuchOption(f"{e}. {s['fix']}") from None
         elif act == "check": _tick(page, sel)
         elif act == "click": loc.click()
-        elif act == "upload": loc.set_input_files(val)
+        elif act == "upload":
+            loc.set_input_files({"name": name, "mimeType": mimetypes.guess_type(path.name)[0] or "application/octet-stream",
+                                 "buffer": path.read_bytes()})
         elif act == "pause": ask(f"  >> {str(s.get('note', 'Do this step manually in the browser')).format(**ctx_vals)} then press Enter... ")
         elif act == "expect":  # compare a read-only field against the intended value; never changes anything
             got = str(loc.count()) if s.get("count") else _shown_value(loc)  # count: how many elements match

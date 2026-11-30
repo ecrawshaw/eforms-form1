@@ -182,7 +182,7 @@ portal:
         - {selector: "#addDocument", action: click}
         # wait until it is listed: the portal saves it in the background and then clears the form, so the next file
         # must not go in before that (2026-10-22: a 1 s wait was too short; the next one was wiped, Add stayed disabled)
-        - {selector: "td:has-text({doc_file})", action: wait_for, value: "30000"}
+        - {selector: "td:has-text({upload_name})", action: wait_for, value: "30000"}
     - {selector: "#finishButton", action: click}
     - {action: wait, value: "1500"}
     - {selector: "#nextBtn", action: click}   # line-item page -> next
@@ -192,7 +192,7 @@ portal:
     - {selector: "#documentType", action: select, value: "CORPORATION/TRUST/OTHER LEGAL ENTITY", only: trust}
     - {selector: "#description", action: fill, value: "{trust_doc_desc}", only: trust}
     - {selector: "#addDocument", action: click, only: trust}
-    - {selector: "td:has-text({trust_doc_file})", action: wait_for, value: "30000", only: trust}   # listed: saved
+    - {selector: "td:has-text({upload_name})", action: wait_for, value: "30000", only: trust}   # listed: saved
     - {action: section, value: "Attachments", only: individual}
     - {selector: "#nextBtn", action: click}
     # --- verify page: read back what the portal will certify (read-only) ---
