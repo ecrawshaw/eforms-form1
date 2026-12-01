@@ -850,6 +850,41 @@ def older_approval_pdf(serial="20141", caliber="30", overall="9", approved=True)
     return doc.tobytes()
 
 
+def approval_2020_pdf():
+    """2020–2021 item 4: split Times labels/hints and Helvetica values, at measured offsets from 4c."""
+    doc = pymupdf.open()
+    p = doc.new_page(width=612, height=792)
+
+    def span(dx, dy, text, font="tiro", size=8):
+        # insert_text takes a baseline; compensate so dy describes the extracted bounding box's top.
+        p.insert_text((361 + dx, 309 + dy + pymupdf.Font(font).ascender * size), text, fontname=font, fontsize=size)
+
+    span(0, 0, "c.")
+    span(8, 0, "Caliber or")
+    span(8, 9.6, "Gauge")
+    span(8, 19.2, "(Specify", "tiit")
+    span(15, 28.8, "one)", "tiit")
+    span(59.2, 0.5, "d. Model")
+    span(59.2, 23.5, "Length ")
+    span(59.2, 33.1, "(Inches", "tiit")
+    span(82.7, 33.1, ")")
+    span(94, 23.5, "e. Of Barrel:")
+    span(153, 23.5, "f. Overall:")
+    span(59.2, 51.7, "g. Serial Number")
+    span(0.5, 39.8, "30", "helv", 7)
+    span(59.3, 10.3, "N/A", "helv", 7)
+    span(59, 66.4, "TEST2020", "helv", 7)
+    span(154, 39.8, "9", "helv", 7)
+    return doc.tobytes()
+
+
+def test_2020_approval_pdf_split_labels_and_hints(tmp_path):
+    f = tmp_path / "2020.pdf"
+    f.write_bytes(approval_2020_pdf())
+    r = atf.read_approved_pdf(f)
+    assert (r["caliber"], r["model"], r["serial"], r["overall_length"]) == ("30", "N/A", "TEST2020", "9")
+
+
 def test_older_approval_pdf_is_read_as_a_suppressor(tmp_path):
     f = tmp_path / "o.pdf"
     f.write_bytes(older_approval_pdf())

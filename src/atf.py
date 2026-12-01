@@ -1906,7 +1906,9 @@ def read_approved_pdf(path):
     # Opened from bytes, so no file handle stays open (Windows can't rename or replace an open file).
     page = pymupdf.open("pdf", Path(path).read_bytes())[0]
     spans = [sp for blk in page.get_text("dict")["blocks"] for ln in blk.get("lines", []) for sp in ln["spans"] if sp["text"].strip()]
-    label_fonts = {sp["font"] for sp in spans if re.search(r"Serial number|Caliber or gauge|Overall length|Type of firearm", sp["text"])}
+    label_fonts = {sp["font"] for sp in spans if re.search(r"Serial number|Caliber or gauge|Overall length|Type of firearm", sp["text"], re.I)}
+    if page.search_for("c. Caliber,"):  # Sept 2007: labels and typed values share the same Times font
+        label_fonts = set()
 
     def value(label, dx, dy, pick=None):
         hits = [h for h in page.search_for(label) if pick is None or pick(h)]
@@ -1914,6 +1916,8 @@ def read_approved_pdf(path):
             return ""
         lab = hits[0]
         vals = sorted((sp for sp in spans if sp["font"] not in label_fonts and "Zapf" not in sp["font"]
+                       and not re.search(r"Italic|Oblique", sp["font"], re.I)  # also catches split printed hints
+                       and not re.fullmatch(r"[\W_]+", sp["text"].strip())  # punctuation-only label fragments like ")"
                        and not re.fullmatch(r"\(.*\)", sp["text"].strip())  # printed hints like "(Specify)", never values
                        and dx[0] <= sp["bbox"][0] - lab.x0 <= dx[1] and dy[0] <= sp["bbox"][1] - lab.y0 <= dy[1]),
                       key=lambda sp: (sp["bbox"][1], sp["bbox"][0]))
