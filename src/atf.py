@@ -3238,10 +3238,12 @@ def _check_file(label, value, kind=None):
         return ("fail", label, "the file is empty", str(p))
     try:
         with p.open("rb") as f:
-            head = f.read(16)
+            head = f.read(32)
     except OSError as e:
         return ("fail", label, f"can't be read ({e.strerror or e})", str(p))
-    if kind and not head.startswith(FILE_KINDS[kind][0]):
+    if head.startswith(b"\xef\xbb\xbf"):  # a UTF-8 byte-order mark: Notepad hides it, the file still starts "1.001:"
+        head = head[3:]
+    if kind and not head.lstrip().startswith(FILE_KINDS[kind][0]):
         return ("warn", label, f"doesn't look like {FILE_KINDS[kind][1]}", str(p))
     size = f"{st.st_size / 1e6:.1f} MB" if st.st_size >= 1e6 else f"{max(1, round(st.st_size / 1e3))} KB"
     return ("ok", label, f"found, {size}", str(p))
