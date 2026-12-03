@@ -3186,7 +3186,7 @@ def settings_problems(trust=None):
 
 
 # ---------- Check my setup (menu: Settings > Check my setup; CLI: check-setup) ----------
-FILE_KINDS = {"eft": ((b"1.001:",), "an EBTS fingerprint file (they start with 1.001:)"),
+FILE_KINDS = {"eft": ((b"1.001:", b"1.01:", b"1.1:"), "an EBTS fingerprint file (they start with 1.001:)"),
               "photo": ((b"\xff\xd8\xff", b"\x89PNG"), "a JPG or PNG picture"),
               "pdf": ((b"%PDF",), "a PDF")}
 CLOUD_FOLDERS = ("OneDrive", "iCloud", "Mobile Documents", "CloudStorage", "Dropbox", "Google Drive")

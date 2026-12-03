@@ -138,7 +138,7 @@ def test_cli_shows_paths_and_fails(healthy, capsys):
 def test_eft_with_bom_or_leading_blank_line_is_ok(tmp_path):
     """Notepad hides a UTF-8 byte-order mark: a real EFT saved with one (or a stray blank line) still starts 1.001:."""
     for name, data in (("bom.eft", b"\xef\xbb\xbf1.001:123\x1d1.002:0502"), ("blank.eft", b"\r\n1.001:123\x1d1.002:0502"),
-                       ("plain.eft", b"1.001:123\x1d1.002:0502")):
+                       ("plain.eft", b"1.001:123\x1d1.002:0502"), ("short.eft", b"1.01:204\x1d1.02:0400")):
         (tmp_path / name).write_bytes(data)
         assert atf._check_file("Fingerprints", str(tmp_path / name), "eft")[0] == "ok", name
     (tmp_path / "card.eft").write_bytes(b"%PDF-1.7 scan of an ink card")
