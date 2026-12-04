@@ -360,3 +360,17 @@ def test_cli_check_and_update(configured, github, capsys, monkeypatch):
     assert "Not updated." in capsys.readouterr().out
     update.cmd_update(SimpleNamespace(check=False, yes=True))
     assert f"Updated to {NEXT}." in capsys.readouterr().out
+
+
+def test_a_copy_nfa_desk_manages_never_updates_itself(configured, github):
+    """NFA Desk keeps its own copy of the helper (marker .nfa-desk-managed) and replaces it with each app update."""
+    app = zip_app()
+    github(release=release_json())
+    update.check(force=True)
+    assert update.available()
+    (app / ".nfa-desk-managed").write_text("NFA Desk", encoding="utf-8")
+    assert update.managed() and not update.enabled() and update.available() is None
+    assert any("update the app" in b for b in update.blockers())
+    with pytest.raises(update.UpdateError, match="update the app"):
+        update.apply({"version": NEXT})
+    assert (app / "src/ui.py").read_text() == "print('old menu')\n"

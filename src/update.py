@@ -112,8 +112,17 @@ def _write_cache(d):
         pass
 
 
+def managed():
+    """This folder is a copy the NFA Desk app keeps (it writes .nfa-desk-managed): the app updates it, so the helper's
+    own update check and install are off."""
+    return (APP / ".nfa-desk-managed").exists()
+
+
 def enabled(trust=None):
-    """The start-up check is on unless `update_check: false` (an absent or unreadable trust.yaml = on)."""
+    """The start-up check is on unless `update_check: false` (an absent or unreadable trust.yaml = on), and never in
+    a copy the NFA Desk app manages."""
+    if managed():
+        return False
     try:
         t = trust if trust is not None else atf.load_trust()
     except Exception:
@@ -164,7 +173,7 @@ def available():
 def blockers(rows=None):
     """Reasons not to update now: a pending row (its result must be resolved by the code that filed it) or a filing
     result that hasn't reached the inventory server yet."""
-    out = []
+    out = ["NFA Desk keeps this copy up to date: update the app instead"] if managed() else []
     try:
         rows = atf.load_rows() if rows is None else rows
         pending = [r["serial_number"] for r in rows if r["status"] == "pending"]
@@ -357,6 +366,8 @@ def apply(release, say=lambda text: None):
     packages = requirements were installed again; server_api = the new version speaks another inventory-server API
     (the server needs updating too). UpdateError (nothing changed, or put back) if it can't."""
     version, tag = release["version"], release.get("tag") or f"v{release['version']}"
+    if managed():
+        raise UpdateError("NFA Desk keeps this copy up to date: update the app instead")
     if not newer(version):
         raise UpdateError(f"version {version} isn't newer than this one ({atf.__version__})")
     problems = blockers()
