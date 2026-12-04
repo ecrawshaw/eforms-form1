@@ -32,7 +32,8 @@ rich + questionary. Built interactively 2026-10-08/09. Personal status for a giv
   form's Form 1 CLEO copy and make the CLEO packet to mail. Pending rows are resolved
   from the menu. Settings (a trust: All settings | Other responsible persons) and Advanced (preview steps, re-date a
   5320.23, re-file, practice run, capture portal pages) are in the menu.
-- **5320.23 template:** the user makes ONE signed 5320.23 with https://jakepro716.github.io/atf-5320-generator/
+- **5320.23 template:** the user makes ONE signed 5320.23: in the apps with the built-in builder (`src/build_5320.py`,
+  below), or with https://jakepro716.github.io/atf-5320-generator/ (AGPL-3.0: never copy its code; clean-room only)
   (Form 1, their details, the CLEO, signature, placeholder serial `TEMPLATE` and caliber `00`); the wizard copies it to
   `forms/5320.23.pdf` and test-stamps it. The wizard asks for the template FIRST and `read_template()` pre-fills
   trust name, DOB, residence/birth state, CLEO (agency, official, title, street/city/state/ZIP) and model from it
@@ -512,6 +513,22 @@ SSN from a file; declined, same as passwords/codes/PINs.)
 ## Layout
 - `LICENSE` (MIT, copyright SK360). `atf` launcher, `install.sh` installer, `src/ui.py` menu, `src/atf.py` engine + CLI, `config/mapping.yaml` portal steps,
   `examples/` sanitized samples, `requirements.txt`.
+- `src/build_5320.py`: the in-app 5320.23 builder. Types the answers on `forms_blank/atf_5320_23.pdf` at the
+  generator's positions in the same embedded NimbusSans (mupdf's "helv" buffer, inserted as font "nimbus"), so
+  read_template/read_person/stamp_5320/template_problems need no changes; checkboxes are vector X strokes (not text, so
+  the readers never see them); the signature PNG goes between the certification text and the signature line, white made
+  transparent. ATF copy = blank pages 1-2, CLEO copy = pages 5-6 (no SSN, UPIN number or serial typed there). The SSN is
+  optional, printed on the ATF copy only, never saved elsewhere or read back. A Yes to 6.a-6.l is refused (needs an
+  attached explanation). Apps call it through NFA Desk's engine: template_form {person} -> {groups, values},
+  template_check {answers} -> {problems}, template_build {answers, signature (PNG path), person} -> {atf, cleo, previews}
+  written to out/templates/<time>/; the app then uses those PDFs as if chosen (template, then CLEO copy). Tests:
+  tests/test_build_5320.py (fake answers, SSN 000-00-0000).
+- `forms_blank/atf_5320_23.pdf` is the public-domain blank ATF Form 5320.23, revised January 2023.
+  Its printed OMB control number is 1140-0107, dated 12/31/2025. ATF's forms index links to
+  https://www.atf.gov/media/22326/download. The direct download returned HTTP 403 during development,
+  so the PDF came from the April 26, 2026 [archived capture](https://web.archive.org/web/20260426200653id_/https://www.atf.gov/media/22326/download).
+  All six official pages were copied into a fresh PDF without annotations or form widgets,
+  preserving the printed text and artwork and dropping the AcroForm and XFA.
 - Personal, gitignored, never shared: `data/` (trust.yaml, suppressors.csv queue, trust PDF, .eft, photos),
   `forms/5320.23.pdf` (signed template), `out/` (stamped 5320.23s, submissions.csv log, capture_*.jsonl),
   `.browser-profile/` (logged-in eForms session cookies), `CLAUDE.local.md`. Never zip/copy the folder to share it:

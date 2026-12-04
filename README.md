@@ -132,7 +132,13 @@ https://www.python.org/downloads/windows/, any 3.13 or 3.14 release that has a "
 You make one signed 5320.23 with placeholder caliber and serial; for each suppressor the helper copies it, replaces
 the caliber and serial, and stamps the date you file.
 
-At https://jakepro716.github.io/atf-5320-generator/ fill in a **single form** (not the CSV/batch mode):
+**In the NFA Desk app (Mac or Windows):** in setup's Documents step (or Settings), choose **Make a 5320.23
+template**, answer the questions, sign in the box with your mouse, trackpad or pen, check the preview and choose **Use
+this template**. The app makes the ATF copy and the CLEO copy and sets both. The SSN box is optional: anything you type
+is printed on the ATF copy only and saved nowhere else.
+
+**Or with the web generator** (templates made there keep working): at
+https://jakepro716.github.io/atf-5320-generator/ fill in a **single form** (not the CSV/batch mode):
 
 1. **Form:** ATF Form 1.
 2. **Applicant:** your trust's name and address. **Responsible person:** your own details.
