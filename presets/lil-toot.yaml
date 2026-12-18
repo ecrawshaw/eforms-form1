@@ -1,0 +1,20 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the STL files; 3/4x16 adapter.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: lil-toot
+name: lil toot
+source: lil toot 22 sup (STL measured)
+variants:
+  - id: lil-toot
+    label: lil toot
+    model: LIL TOOT
+    overall_length: "9.67"   # 245.5 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: liler-toot
+    label: lil'er toot
+    model: LILER TOOT
+    overall_length: "8.29"   # 210.5 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}

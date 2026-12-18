@@ -1,0 +1,20 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the STL files: direct thread 167.3 mm, clamp-on mounts 211.7-212.5 mm.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: hawks-prey-22
+name: Hawks Prey 22
+source: Hawks Prey 22 Silencer Pack v03 (STL measured)
+variants:
+  - id: thread
+    label: Hawks Prey 22, 5/8x24 or 3/4x16 thread
+    model: HAWKS PREY 22
+    overall_length: "6.59"   # 167.3 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: clamp
+    label: Hawks Prey 22, clamp-on (10/22, MK3, MK2, 702, .700/.800)
+    model: HAWKS PREY 22 CLAMP
+    overall_length: "8.37"   # 212.5 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}

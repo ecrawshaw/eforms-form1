@@ -1,0 +1,57 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the pack's STL files; each length is the longer of the mounts in that row.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: tisha-v6
+name: TISHA V6
+designer: u/farlength1231
+source: TISHA V6 pack (STL measured)
+variants:
+  - id: 9mm-hub
+    label: TISHA V6 9mm, hub or FTN mount
+    model: TISHA V6 9MM HUB
+    overall_length: "4.11"   # 104.3 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: 9mm-thread
+    label: TISHA V6 9mm, 5/8x24 or 3/4x16 thread
+    model: TISHA V6 9MM
+    overall_length: "4.31"   # 109.3 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: 300-hub
+    label: TISHA V6 300 BLK, hub or FTN mount
+    model: TISHA V6 300 HUB
+    overall_length: "4.11"   # 104.2 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: 300-thread
+    label: TISHA V6 300 BLK, 5/8x24 or 3/4x16 thread
+    model: TISHA V6 300
+    overall_length: "4.37"   # 110.9 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: 22-hub
+    label: TISHA V6 .22, hub mount
+    model: TISHA V6 22 HUB
+    overall_length: "4.19"   # 106.3 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: 22-thread
+    label: TISHA V6 .22, 5/8x24 or 3/4x16 thread
+    model: TISHA V6 22
+    overall_length: "4.34"   # 110.0 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: 556-hub
+    label: TISHA V6 5.56 (open beta), hub or FTN mount
+    model: TISHA V6 556 HUB
+    overall_length: "4.12"   # 104.6 mm
+    calibers:
+      - {value: "5.56", label: 5.56 NATO / .223 Rem}
+  - id: 556-thread
+    label: TISHA V6 5.56 (open beta), 5/8x24 or 3/4x16 thread
+    model: TISHA V6 556
+    overall_length: "4.30"   # 109.2 mm
+    calibers:
+      - {value: "5.56", label: 5.56 NATO / .223 Rem}

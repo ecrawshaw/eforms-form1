@@ -1,0 +1,22 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the STL files (114.4-114.6 mm).
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: fauxdie-6j
+name: FAUXDIE 6J
+designer: u/farlength1231
+source: FAUXDIE 6J 22/5.7 pack (STL measured)
+variants:
+  - id: 22
+    label: FAUXDIE 6J .22
+    model: FAUXDIE 6J 22
+    overall_length: "4.52"   # 114.6 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: 57
+    label: FAUXDIE 6J 5.7
+    model: FAUXDIE 6J 5.7
+    overall_length: "4.52"   # 114.6 mm
+    calibers:
+      - {value: "5.7", label: 5.7x28mm}
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}

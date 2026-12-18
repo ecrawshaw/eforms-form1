@@ -1,0 +1,160 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the pack's STL files (longest texture of each). Rifle Baffled, FTN 4.5 Rifle and FTN.5 30 Cal
+# come from the pack's length chart (9.0 / 9.0 / 9.2 in). The KVP pistol cans are measured with the comp in place.
+# The .45 KVP pistol versions were not measured, so they are left out.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: ftn5
+name: FTN.5 (FTN.5.1 pack)
+designer: FTN Team
+source: FTN.5.1 Suppressor Pack (STL measured + its length chart)
+variants:
+  - id: rimfire
+    label: FTN.5 Rimfire
+    model: FTN.5 RIMFIRE
+    overall_length: "6.32"   # 160.3 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: rimfire-flow
+    label: FTN.5 Rimfire Flow
+    model: FTN.5 RIMFIRE FLOW
+    overall_length: "6.32"   # 160.5 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: rimfire-slim
+    label: FTN.5 Rimfire Slim (30 mm)
+    model: FTN.5 RIMFIRE SLIM
+    overall_length: "6.30"   # 160.0 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: tesla-coil-22
+    label: FTN.5 Tesla Coil 22
+    model: FTN.5 TESLA COIL 22
+    overall_length: "5.91"   # 150.0 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: pcc
+    label: FTN.5 PCC 9mm
+    model: FTN.5 PCC
+    overall_length: "6.90"   # 175.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: pcc-flow
+    label: FTN.5 PCC Flow 9mm
+    model: FTN.5 PCC FLOW
+    overall_length: "6.90"   # 175.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: pcc-flow-57
+    label: FTN.5 PCC Flow 5.7 (5.7 FTN Remix)
+    model: FTN.5 PCC FLOW 5.7
+    overall_length: "6.92"   # 175.6 mm
+    calibers:
+      - {value: "5.7", label: 5.7x28mm}
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: ftn45-pcc
+    label: FTN 4.5 PCC 9mm
+    model: FTN 4.5 PCC
+    overall_length: "9.04"   # 229.5 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: purple-drank
+    label: Purple Drank Gen 2 9mm
+    model: PURPLE DRANK GEN 2
+    overall_length: "6.12"   # 155.4 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: pistol-slim
+    label: FTN.5 Pistol Slim (KVP comp)
+    model: FTN.5 PISTOL SLIM
+    overall_length: "8.71"   # 221.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: pistol-off-axis
+    label: FTN.5 Pistol Off Axis (KVP comp)
+    model: FTN.5 PISTOL OFF AXIS
+    overall_length: "9.37"   # 237.8 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: pistol-osprey
+    label: FTN.5 Pistol Osprey (KVP comp)
+    model: FTN.5 PISTOL OSPREY
+    overall_length: "9.59"   # 243.5 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: rifle-baffled
+    label: FTN.5 Rifle Baffled 5.56
+    model: FTN.5 RIFLE
+    overall_length: "9.00"   # 228.6 mm
+    calibers:
+      - {value: "5.56", label: 5.56 NATO / .223 Rem}
+  - id: ftn45-rifle-300
+    label: FTN 4.5 Rifle, five baffles, 300 BLK
+    model: FTN 4.5 RIFLE
+    overall_length: "9.00"   # 228.6 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: ftn5-30-cal
+    label: FTN.5 30 Cal
+    model: FTN.5 30 CAL
+    overall_length: "9.21"   # 233.7 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: white-monster-9
+    label: FTN.5 Rifle Flow White Monster 9mm PCC
+    model: FTN.5 WHITE MONSTER 9MM
+    overall_length: "7.30"   # 185.2 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: rifle-flow-556
+    label: FTN.5 Rifle Flow 5.56
+    model: FTN.5 RIFLE FLOW 556
+    overall_length: "7.85"   # 199.2 mm
+    calibers:
+      - {value: "5.56", label: 5.56 NATO / .223 Rem}
+  - id: white-monster-556
+    label: FTN.5 Rifle Flow White Monster 5.56
+    model: FTN.5 WHITE MONSTER 556
+    overall_length: "7.30"   # 185.2 mm
+    calibers:
+      - {value: "5.56", label: 5.56 NATO / .223 Rem}
+  - id: rifle-flow-30
+    label: FTN.5 Rifle Flow 30 cal
+    model: FTN.5 RIFLE FLOW 30
+    overall_length: "7.85"   # 199.2 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: white-monster-30
+    label: FTN.5 Rifle Flow White Monster 30 cal
+    model: FTN.5 WHITE MONSTER 30
+    overall_length: "7.30"   # 185.2 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: rifle-flow-36
+    label: FTN.5 Rifle Flow 36 cal
+    model: FTN.5 RIFLE FLOW 36
+    overall_length: "7.85"   # 199.2 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "350", label: 350 Legend}
+  - id: white-monster-36
+    label: FTN.5 Rifle Flow White Monster 36 cal
+    model: FTN.5 WHITE MONSTER 36
+    overall_length: "7.30"   # 185.2 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "350", label: 350 Legend}
+  - id: rifle-flow-45
+    label: FTN.5 Rifle Flow 45 cal
+    model: FTN.5 RIFLE FLOW 45
+    overall_length: "7.85"   # 199.2 mm
+    calibers:
+      - {value: "45", label: .45 ACP}
+      - {value: "450", label: 450 Bushmaster}
+  - id: white-monster-45
+    label: FTN.5 Rifle Flow White Monster 45 cal
+    model: FTN.5 WHITE MONSTER 45
+    overall_length: "7.30"   # 185.2 mm
+    calibers:
+      - {value: "45", label: .45 ACP}
+      - {value: "450", label: 450 Bushmaster}

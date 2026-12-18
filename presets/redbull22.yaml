@@ -1,0 +1,21 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the STL files (128.1-128.3 mm).
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: redbull22
+name: Redbull22 Gen 2
+designer: FTN Team and SWIM
+source: Redbull22 Suppressor Gen 2 (STL measured)
+variants:
+  - id: centered
+    label: Redbull22, centered bore (rifles)
+    model: REDBULL22
+    overall_length: "5.06"   # 128.3 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: off-axis
+    label: Redbull22, off axis (pistols)
+    model: REDBULL22 OFF AXIS
+    overall_length: "5.06"   # 128.3 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}

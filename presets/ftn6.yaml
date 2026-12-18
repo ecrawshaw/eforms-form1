@@ -1,0 +1,187 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Lengths from the pack's Form 1 Resources.pdf; Boosterless 5.7 measured from the 5.7 FTN Remix STL.
+# Left out: D Cell monocores (you choose the tube length). FTN.5 PCC / Rimfire are in the FTN.5 preset.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: ftn6
+name: FTN.6 (FTN 6.1 pack)
+designer: FTN Team
+source: FTN 6.1 Suppressor Pack, Form 1 Resources.pdf
+variants:
+  - id: boosterless-9-k
+    label: FTN.6 Boosterless 9mm, K can
+    model: FTN.6 9MM K
+    overall_length: "5.21"   # 132.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: boosterless-9
+    label: FTN.6 Boosterless 9mm, standard
+    model: FTN.6 9MM
+    overall_length: "6.19"   # 157.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: boosterless-9-xl
+    label: FTN.6 Boosterless 9mm, XL
+    model: FTN.6 9MM XL
+    overall_length: "6.90"   # 175.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: boosterless-57
+    label: FTN.6 Boosterless 5.7 (5.7 FTN Remix)
+    model: FTN.6 5.7
+    overall_length: "6.21"   # 157.5 mm
+    calibers:
+      - {value: "5.7", label: 5.7x28mm}
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: boostered-9-k
+    label: FTN.6 Boostered 9mm, K can
+    model: FTN.6 BOOSTERED 9MM K
+    overall_length: "7.29"   # 185.0 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: boostered-9
+    label: FTN.6 Boostered 9mm
+    model: FTN.6 BOOSTERED 9MM
+    overall_length: "8.94"   # 227.0 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: rimfire
+    label: FTN.6 Rimfire
+    model: FTN.6 RIMFIRE
+    overall_length: "5.52"   # 140.1 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: rimfire-elite
+    label: FTN.6 Rimfire Elite
+    model: FTN.6 RIMFIRE ELITE
+    overall_length: "6.39"   # 162.1 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: comstock-pcc
+    label: Comstock FTN.5 PCC
+    model: COMSTOCK FTN.5 PCC
+    overall_length: "6.90"   # 175.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: comstock-pcc-flow
+    label: Comstock FTN.5 PCC Flow
+    model: COMSTOCK FTN.5 PCC FLOW
+    overall_length: "6.90"   # 175.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: blackout
+    label: FTN.6 Blackout (300 BLK subsonic)
+    model: FTN.6 BLACKOUT
+    overall_length: "8.56"   # 217.4 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: comstock-blackout
+    label: Comstock FTN.6 Blackout (300 BLK subsonic)
+    model: COMSTOCK FTN.6 BLACKOUT
+    overall_length: "8.02"   # 203.5 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: rifle-flow-556
+    label: FTN.6 Rifle Flow 5.56
+    model: FTN.6 RIFLE FLOW 556
+    overall_length: "8.55"   # 217.0 mm
+    calibers:
+      - {value: "5.56", label: 5.56 NATO / .223 Rem}
+  - id: comstock-rifle-flow-556
+    label: Comstock FTN.6 Rifle Flow 5.56
+    model: COMSTOCK FTN.6 RIFLE FLOW 556
+    overall_length: "8.00"   # 203.0 mm
+    calibers:
+      - {value: "5.56", label: 5.56 NATO / .223 Rem}
+  - id: ftn55-rifle-flow-556
+    label: FTN 5.5 Rifle Flow 5.56
+    model: FTN 5.5 RIFLE FLOW 556
+    overall_length: "9.06"   # 230.0 mm
+    calibers:
+      - {value: "5.56", label: 5.56 NATO / .223 Rem}
+  - id: air-556
+    label: FTN.6 Air 5.56
+    model: FTN.6 AIR 556
+    overall_length: "7.68"   # 195.0 mm
+    calibers:
+      - {value: "5.56", label: 5.56 NATO / .223 Rem}
+  - id: rifle-flow-30
+    label: FTN.6 Rifle Flow 30 cal
+    model: FTN.6 RIFLE FLOW 30
+    overall_length: "8.55"   # 217.0 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: comstock-rifle-flow-30
+    label: Comstock FTN.6 Rifle Flow 30 cal
+    model: COMSTOCK FTN.6 RIFLE FLOW 30
+    overall_length: "8.00"   # 203.0 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: ftn55-rifle-flow-30
+    label: FTN 5.5 Rifle Flow 30 cal
+    model: FTN 5.5 RIFLE FLOW 30
+    overall_length: "9.06"   # 230.0 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: air-30
+    label: FTN.6 Air 30 cal
+    model: FTN.6 AIR 30
+    overall_length: "7.68"   # 195.0 mm
+    calibers:
+      - {value: "30", label: 300 Blackout}
+  - id: rifle-flow-36
+    label: FTN.6 Rifle Flow 36 cal
+    model: FTN.6 RIFLE FLOW 36
+    overall_length: "8.55"   # 217.0 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "350", label: 350 Legend}
+  - id: comstock-rifle-flow-36
+    label: Comstock FTN.6 Rifle Flow 36 cal
+    model: COMSTOCK FTN.6 RIFLE FLOW 36
+    overall_length: "8.00"   # 203.0 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "350", label: 350 Legend}
+  - id: ftn55-rifle-flow-36
+    label: FTN 5.5 Rifle Flow 36 cal
+    model: FTN 5.5 RIFLE FLOW 36
+    overall_length: "9.06"   # 230.0 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "350", label: 350 Legend}
+  - id: air-36
+    label: FTN.6 Air 36 cal
+    model: FTN.6 AIR 36
+    overall_length: "7.68"   # 195.0 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "350", label: 350 Legend}
+  - id: rifle-flow-45
+    label: FTN.6 Rifle Flow 45 cal
+    model: FTN.6 RIFLE FLOW 45
+    overall_length: "8.55"   # 217.0 mm
+    calibers:
+      - {value: "45", label: .45 ACP}
+      - {value: "450", label: 450 Bushmaster}
+  - id: comstock-rifle-flow-45
+    label: Comstock FTN.6 Rifle Flow 45 cal
+    model: COMSTOCK FTN.6 RIFLE FLOW 45
+    overall_length: "8.00"   # 203.0 mm
+    calibers:
+      - {value: "45", label: .45 ACP}
+      - {value: "450", label: 450 Bushmaster}
+  - id: ftn55-rifle-flow-45
+    label: FTN 5.5 Rifle Flow 45 cal
+    model: FTN 5.5 RIFLE FLOW 45
+    overall_length: "9.06"   # 230.0 mm
+    calibers:
+      - {value: "45", label: .45 ACP}
+      - {value: "450", label: 450 Bushmaster}
+  - id: air-45
+    label: FTN.6 Air 45 cal
+    model: FTN.6 AIR 45
+    overall_length: "7.68"   # 195.0 mm
+    calibers:
+      - {value: "45", label: .45 ACP}
+      - {value: "450", label: 450 Bushmaster}

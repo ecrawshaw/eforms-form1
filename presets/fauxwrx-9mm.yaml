@@ -1,0 +1,27 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the STL files. Boostered = body 165.5 mm + lid 18.6 mm, an estimate of the assembled can.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: fauxwrx-9mm
+name: FAUXWRX 9MM V1.3
+designer: u/farlength1231
+source: FAUXWRX 9MM V1.3 pack (STL measured)
+variants:
+  - id: pcc
+    label: FAUXWRX 9MM PCC, 5/8x24 or 3/4x16
+    model: FAUXWRX 9MM PCC
+    overall_length: "5.88"   # 149.2 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: boosterless
+    label: FAUXWRX 9MM Boosterless, 5/8x24
+    model: FAUXWRX 9MM
+    overall_length: "5.88"   # 149.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+  - id: boostered
+    label: FAUXWRX 9MM Boostered (FTN.4 DIY mount)
+    model: FAUXWRX 9MM BOOSTERED
+    overall_length: "7.25"   # 184.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}

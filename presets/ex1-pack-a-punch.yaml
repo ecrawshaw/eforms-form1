@@ -1,0 +1,51 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the STL files. End cap remixes of the EX1 (3/4x16 mount); internals unchanged.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: ex1-pack-a-punch
+name: EX1 Pack-A-Punch Remix
+designer: GhostG3D
+source: EX1 Pack-A-Punch Remix (STL measured)
+variants:
+  - id: ghostmod-1
+    label: GhostMod-1
+    model: EX1 GHOSTMOD-1
+    overall_length: "6.62"   # 168.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "30", label: 300 Blackout}
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+      - {value: "5.7", label: 5.7x28mm}
+  - id: ghostmod-2
+    label: GhostMod-2
+    model: EX1 GHOSTMOD-2
+    overall_length: "6.66"   # 169.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "30", label: 300 Blackout}
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+      - {value: "5.7", label: 5.7x28mm}
+  - id: ghostmod-3
+    label: GhostMod-3
+    model: EX1 GHOSTMOD-3
+    overall_length: "6.62"   # 168.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "30", label: 300 Blackout}
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+      - {value: "5.7", label: 5.7x28mm}
+  - id: ghostmod-4
+    label: GhostMod-4
+    model: EX1 GHOSTMOD-4
+    overall_length: "6.62"   # 168.1 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}
+      - {value: "30", label: 300 Blackout}
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+      - {value: "5.7", label: 5.7x28mm}
+  - id: saucewrkx
+    label: SAUCEWRKX 9mm
+    model: EX1 SAUCEWRKX
+    overall_length: "7.44"   # 188.8 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}

@@ -1,0 +1,27 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the STL files.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: venturi
+name: Venturi
+designer: pla.boi
+source: Venturi Suppressor Pack (STL measured)
+variants:
+  - id: ven22ri
+    label: Ven22ri, 3/4x16
+    model: VEN22RI
+    overall_length: "7.49"   # 190.0 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: ven22ri-1316
+    label: Ven22ri, 13/16x16
+    model: VEN22RI 13-16
+    overall_length: "8.67"   # 220.1 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: ven9
+    label: Ven9 (3/4x16 or 13/16x16)
+    model: VEN9
+    overall_length: "8.28"   # 210.3 mm
+    calibers:
+      - {value: "9", label: 9mm Luger}

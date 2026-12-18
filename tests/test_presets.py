@@ -82,7 +82,7 @@ def test_suppressor_only_file_without_models_keeps_its_old_header(configured):
 
 def test_menu_preset_flow_queues_the_picked_models(configured, answers):
     from conftest import pick
-    answers(pick("EX1"), lambda kw: ["9mm-3416", "57-22-ftn"], "30", "2", "5.7", "1", "keep", "A1", True)
+    answers(pick("EX1 (by"), lambda kw: ["9mm-3416", "57-22-ftn"], "30", "2", "5.7", "1", "keep", "A1", True)
     ui.preset_flow()
     got = [(r["serial_number"], r["caliber"], r["overall_length"], r["model"]) for r in atf.load_rows()]
     assert got == [("A1", "30", "6.62", "EX1 9MM"), ("A2", "30", "6.62", "EX1 9MM"), ("A3", "5.7", "6.38", "EX1 5.7 FTN")]

@@ -1,0 +1,14 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the shell file (175.0 mm, .625-24 or .750-16, flowthrough or sealed). Beta: subsonic .22 LR.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: hawkbait-honeycomb
+name: Hawkbait Honeycomb v2
+source: Hawkbait Honeycomb v2 (STL measured)
+variants:
+  - id: honeycomb
+    label: Hawkbait Honeycomb .22
+    model: HAWKBAIT HONEYCOMB
+    overall_length: "6.89"   # 175.0 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}

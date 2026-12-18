@@ -1,0 +1,35 @@
+# A submission preset: the models of one suppressor design, so a batch of Form 1s can be queued from a pick list.
+# Measured from the STL files. Rated to 5.7 (5.7 models in PA6-CF only); no 5.56.
+# Lengths are inches rounded UP to 0.01 (a longer approval covers a shorter build). Check against your own print before filing.
+# calibers: the first is the default; value = what goes in the Form 1 / 5320.23 caliber field.
+id: fauxwrx-22-57
+name: FAUXWRX 22/5.7 V2
+designer: u/farlength1231
+source: FAUXWRX 22/5.7 V2 pack (STL measured)
+variants:
+  - id: 22
+    label: FAUXWRX .22, full size
+    model: FAUXWRX 22
+    overall_length: "6.84"   # 173.5 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: 22-k
+    label: FAUXWRX .22 K
+    model: FAUXWRX 22 K
+    overall_length: "5.54"   # 140.5 mm
+    calibers:
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: 57
+    label: FAUXWRX 5.7, full size
+    model: FAUXWRX 5.7
+    overall_length: "6.84"   # 173.5 mm
+    calibers:
+      - {value: "5.7", label: 5.7x28mm}
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
+  - id: 57-k
+    label: FAUXWRX 5.7 K
+    model: FAUXWRX 5.7 K
+    overall_length: "5.54"   # 140.5 mm
+    calibers:
+      - {value: "5.7", label: 5.7x28mm}
+      - {value: "22", label: .22 rimfire (up to .22 WMR)}
