@@ -17,7 +17,8 @@ from pathlib import Path
 
 import atf
 
-BLANK = atf.ROOT / "forms_blank" / "atf_5320_23.pdf"
+# Next to this file, not atf.ROOT: NFA Desk also runs this module for a project folder that has no builder of its own.
+BLANK = Path(__file__).resolve().parent.parent / "forms_blank" / "atf_5320_23.pdf"
 ATF_PAGES, CLEO_PAGES = (0, 1), (4, 5)
 SIZE, LEAD = 9, 8.4           # font size and top-of-text -> baseline, as the generator writes
 PLACEHOLDER_CALIBER, PLACEHOLDER_SERIAL = "00", "TEMPLATE"
