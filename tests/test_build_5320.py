@@ -137,6 +137,15 @@ def test_defaults_from_settings(configured):
     assert jane["name"] == "Jane Roe" and jane["state"] == "OH" and not any(k.startswith("cleo_") for k in jane)
 
 
+def test_defaults_without_settings(sandbox):
+    # A new person may open the builder before saving Settings: no data/trust.yaml yet (was FileNotFoundError).
+    assert not (atf.DATA / "trust.yaml").exists()
+    empty = {"model": "N/A", "birth_country": atf.US_COUNTRY}  # the form's own defaults, nothing personal
+    assert b.defaults() == empty and b.defaults(2) == empty
+    (atf.DATA / "trust.yaml").write_text("")  # an empty file is no settings too
+    assert b.defaults() == empty
+
+
 def test_fields_cover_every_question():
     keys = [f["key"] for g in b.fields() for f in g["fields"]]
     assert all(k in keys for k, *_ in b.QUESTIONS) and len(keys) == len(set(keys))

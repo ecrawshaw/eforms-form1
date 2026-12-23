@@ -116,8 +116,9 @@ def _code(state):
 
 
 def defaults(person=1):
-    """Answers known from Settings, for person n (1 = you): never an SSN."""
-    t = atf.load_trust()
+    """Answers known from Settings, for person n (1 = you): never an SSN. No Settings saved yet = nothing to
+    pre-fill (the builder is often the first thing a new person opens)."""
+    t = (atf.load_trust() or {}) if (atf.DATA / "trust.yaml").exists() else {}
     people = t.get("responsible_persons") or [{}]
     p = people[person - 1] if 0 < person <= len(people) else {}
     trust, cleo = t.get("trust") or {}, t.get("cleo") or {}
