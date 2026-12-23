@@ -50,7 +50,7 @@ from pathlib import Path
 import yaml
 from pypdf import PdfReader
 
-__version__ = "1.7.1"  # bump with each release; CHANGELOG.md says what changed
+__version__ = "1.7.6"  # bump with each release; CHANGELOG.md says what changed
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, OUT, FORMS = ROOT / "data", ROOT / "out", ROOT / "forms"
@@ -90,17 +90,21 @@ COLS = ["caliber", "serial_number", "overall_length", "status", "application_num
 # Other NFA items (an SBR made from an existing receiver, ...) queue in the same file so filing, pending and resolving
 # work the same; these columns stay empty for suppressors. type = the portal's #productType ("" = SILENCER).
 # mfr_* = the ORIGINAL manufacturer as ATF lists it (code verified in the portal; name + address go in 5320.23 item 4b),
-# model as engraved, barrel_length in inches, description (item 4h, 120 max), photo = optional markings photo.
+# model as engraved, barrel_length in inches, description (item 4h, DESCRIPTION_MAX), photo = optional markings photo,
+# documents = this serial's own supporting documents (row_documents; the settings' docs go with suppressors only).
 # Once approved they leave this file for data/sbrs.csv (record_sbrs). On an inventory server they're in its
-# suppressors table (schema 5, server API 5: NFA_SERVER_API), which takes them out of the queue the same way.
+# suppressors table (schema 5, server API 5: NFA_SERVER_API; documents: schema 6, API 6: NFA_DOCS_API), which takes
+# them out of the queue the same way.
 NFA_QUEUE_COLS = ["type", "mfr_code", "mfr_name", "mfr_address", "mfr_country", "model", "barrel_length", "unit",
-                  "description", "photo"]
+                  "description", "photo", "documents"]
 QUEUE_COLS = COLS + NFA_QUEUE_COLS
 NFA_SERVER_API = 5  # the first inventory-server API that holds queued SBRs etc.
+NFA_DOCS_API = 6  # ... and their own documents (an older one would drop them without saying so)
 
 
-def nfa_server_problem():
-    """In server mode: why the server can't hold queued SBRs etc. (too old, or can't be reached), else None."""
+def nfa_server_problem(documents=False):
+    """In server mode: why the server can't hold queued SBRs etc. (documents: with documents of their own): too old,
+    or can't be reached; else None."""
     import remote
     if not server_settings():
         return None
@@ -110,6 +114,8 @@ def nfa_server_problem():
         return f"your inventory server can't be reached ({e})"
     if api < NFA_SERVER_API:
         return "your inventory server is too old to hold SBRs and other NFA items: update it (atf-server update on the server)"
+    if documents and api < NFA_DOCS_API:
+        return "your inventory server is too old to hold an SBR's own documents: update it (atf-server update on the server)"
     return None
 
 
@@ -125,6 +131,54 @@ def needs_queue_cols(rows):
     return any(is_nfa_row(r) or (r.get("model") or "").strip() for r in rows)
 
 
+# eForms' limits for one firearm's documents: 3 MB a file, 10 files (so 30 MB in all; docs/sbr-research.md).
+UPLOAD_MAX_MB, UPLOAD_MAX_FILES = 3, 10
+
+
+def row_documents(row):
+    """A queued SBR's (SBS's, AOW's) own supporting documents: [{"path", "description"}]. Saved in the row as JSON text
+    ("" = none). ValueError if that text isn't such a list (the file was edited by hand)."""
+    text = (row.get("documents") or "").strip()
+    if not text:
+        return []
+    docs = json.loads(text)  # JSONDecodeError is a ValueError
+    if not isinstance(docs, list) or not all(isinstance(d, dict) and str(d.get("path") or "").strip()
+                                             and str(d.get("description") or "").strip() for d in docs):
+        raise ValueError("not a list of documents")
+    return [{"path": str(d["path"]), "description": str(d["description"])} for d in docs]
+
+
+def documents_text(docs):
+    """row_documents the other way round: what a row's documents column holds."""
+    return json.dumps(docs, ensure_ascii=False) if docs else ""
+
+
+def document_problem(path):
+    """Why eForms wouldn't take this file as a firearm's document (missing, type, size), else None."""
+    p = Path(str(path))
+    if not p.is_file():
+        return "file not found"
+    if upload_type_problem(p):
+        return upload_type_problem(p)
+    return f"over {UPLOAD_MAX_MB} MB (the portal's limit per file)" if p.stat().st_size > UPLOAD_MAX_MB * 1024 * 1024 else None
+
+
+def _row_document_problems(row):
+    """What's wrong with a queued SBR's own documents, [] = fine."""
+    try:
+        docs = row_documents(row)
+    except ValueError:
+        return ["its documents can't be read: choose them again (Edit or remove a queued item)"]
+    probs = [f"document {Path(d['path']).name}: {document_problem(d['path'])}" for d in docs if document_problem(d["path"])]
+    files = [Path(x) for x in [d["path"] for d in docs] + [(row.get("photo") or "").strip()] if x] if docs else []
+    names = [p.name.lower() for p in files]
+    if len(set(names)) < len(names):  # each upload waits until the portal lists its name
+        probs.append("two of its documents have the same file name: rename one")
+    if len(files) > UPLOAD_MAX_FILES:
+        probs.append(f"{len(files)} documents: the portal takes {UPLOAD_MAX_FILES} per firearm, the markings photo included")
+    return probs
+
+
 def nfa_row_problems(row):
     """What a queued SBR (etc.) row still needs before it can be filed; [] = ready. Form 1 instruction K: one caliber
     or gauge (another designation goes in the description), lengths with the stock extended, the existing serial."""
@@ -136,14 +190,18 @@ def nfa_row_problems(row):
     probs = [f"{row['serial_number']}: {what} is missing" for key, what in need if not (row.get(key) or "").strip()]
     if re.search(r"\bMULTI\b", row.get("caliber", ""), re.I):
         probs.append(f"{row['serial_number']}: caliber must be ONE caliber (put MULTI in the description)")
-    if len(row.get("description", "")) > 120:
-        probs.append(f"{row['serial_number']}: description is over 120 characters (the portal's limit)")
+    if len(row.get("description", "")) > DESCRIPTION_MAX:
+        probs.append(f"{row['serial_number']}: description is over {DESCRIPTION_MAX} characters (the Form 1 PDF eForms makes "
+                     f"prints only the first {DESCRIPTION_MAX})")
     photo = (row.get("photo") or "").strip()
     if photo and not Path(photo).is_file():
         probs.append(f"{row['serial_number']}: markings photo not found ({Path(photo).name})")
+    elif photo and upload_type_problem(photo):
+        probs.append(f"{row['serial_number']}: markings photo: {upload_type_problem(photo)}")
     elif photo and Path(photo).stat().st_size > 3 * 1024 * 1024:
         probs.append(f"{row['serial_number']}: markings photo is over 3 MB (the portal's limit per file)")
-    why = nfa_server_problem()
+    probs += [f"{row['serial_number']}: {p}" for p in _row_document_problems(row)]
+    why = nfa_server_problem(documents=bool((row.get("documents") or "").strip()))
     if why:
         probs.append(f"{row['serial_number']}: {why}")
     return probs
@@ -222,7 +280,7 @@ def add_queued(new_rows):
     Other NFA items (is_nfa_row) carry NFA_QUEUE_COLS too (on a server: one with API NFA_SERVER_API or newer)."""
     if server_settings():
         nfa = needs_queue_cols(new_rows)  # a suppressor's own model is an NFA_QUEUE_COLS column there too
-        why = nfa_server_problem() if nfa else None
+        why = nfa_server_problem(documents=any(r.get("documents") for r in new_rows)) if nfa else None
         if why:
             raise ServerReadOnly(f"Not added: {why}.")
         keys = ["serial_number", "caliber", "overall_length"] + (NFA_QUEUE_COLS if nfa else [])
@@ -248,11 +306,63 @@ def edit_queued(serial, changes, version=None):
     save_rows(rows)
 
 
+def edit_queued_many(serials, changes, versions=None):
+    """The same caliber / overall_length change on several queued rows. This computer: one save, all or nothing (a
+    serial that isn't queued = ValueError, nothing saved). Server: one edit_queued per row (the server has no batch
+    op), so a row can fail alone; returns {serial: problem} for those, {} when all saved."""
+    versions = versions or {}
+    if server_settings():
+        import remote
+        failed = {}
+        for s in serials:
+            try:
+                _server_op("edit_queued", {"serial": s, "changes": changes, "version": versions.get(s)})
+            except (remote.ServerError, ServerReadOnly) as e:
+                failed[s] = str(e)
+        return failed
+    rows = load_rows()
+    queued = {r["serial_number"].upper(): r for r in rows if r["status"] == ""}
+    missing = [s for s in serials if s.upper() not in queued]
+    if missing:
+        raise ValueError(f"not queued: {', '.join(missing)}")
+    for s in serials:
+        queued[s.upper()].update(changes)
+    save_rows(rows)
+    return {}
+
+
 def remove_queued(serial, version=None):
     if server_settings():
         _server_op("remove_queued", {"serial": serial, "version": version})
         return
     save_rows([r for r in load_rows() if not (r["serial_number"].upper() == serial.upper() and r["status"] == "")])
+
+
+def remove_queued_many(serials, versions=None):
+    """Take several queued rows out of the queue. This computer: one save, all or nothing (a serial that isn't queued
+    = ValueError, nothing removed). Server: one remove_queued per row; returns {serial: problem} for those that
+    failed, {} when all are gone. Once the server can't be reached the rest aren't tried (each would wait in vain)."""
+    versions = versions or {}
+    if server_settings():
+        import remote
+        failed = {}
+        for n, s in enumerate(serials):
+            try:
+                _server_op("remove_queued", {"serial": s, "version": versions.get(s)})
+            except remote.Unreachable as e:
+                failed[s] = str(e)
+                failed.update({x: "not tried (server unreachable)" for x in serials[n + 1:]})
+                break
+            except (remote.ServerError, ServerReadOnly) as e:
+                failed[s] = str(e)
+        return failed
+    rows = load_rows()
+    gone = {s.upper() for s in serials}
+    missing = gone - {r["serial_number"].upper() for r in rows if r["status"] == ""}
+    if missing:
+        raise ValueError(f"not queued: {', '.join(sorted(missing, key=serial_key))}")
+    save_rows([r for r in rows if not (r["status"] == "" and r["serial_number"].upper() in gone)])
+    return {}
 
 
 def serials_in(spec, rows):
@@ -540,7 +650,7 @@ def _server_op(name, body):
     try:
         return _server().post(f"/api/ops/{name}", dict(body, request_id=uuid.uuid4().hex))
     except remote.Unreachable as e:
-        raise remote.ServerError(f"Not saved: your server can't be reached. {e}")
+        raise remote.Unreachable(f"Not saved: your server can't be reached. {e}")
     finally:
         _FETCHED.clear()  # the next read shows what the server has now
 
@@ -730,8 +840,9 @@ def move_to_server(try_only=False, progress=lambda text: None):
     import remote
     if not server_settings():
         raise remote.ServerError("Connect to your server first (Settings > Where your inventory lives).")
-    if any(is_nfa_row(r) for r in _read_csv(SUPP)):
-        why = nfa_server_problem()
+    queue = [r for r in _read_csv(SUPP) if is_nfa_row(r)]
+    if queue:
+        why = nfa_server_problem(documents=any(r.get("documents") for r in queue))
         if why:
             raise ServerReadOnly(f"Your queue has an SBR or other NFA item and {why}. Nothing was moved.")
     server = _server()
@@ -785,7 +896,7 @@ def copy_from_server():
     sup, sbrs = server.rows()
     listed = server.get("/api/pdfs")["pdfs"]
     renamed = []
-    sup_cols = QUEUE_COLS if any(is_nfa_row(r) for r in sup) else COLS  # suppressor-only files keep their old header
+    sup_cols = QUEUE_COLS if needs_queue_cols(sup) else COLS  # suppressor-only files keep their old header
     for path, rows, cols in ((SUPP, sup, sup_cols), (_sbrs_path(), sbrs, SBR_COLS)):
         if _read_csv(path):
             renamed.append(_move_aside(path, "replaced-by-server"))
@@ -1598,7 +1709,7 @@ def _browser():
     from playwright.sync_api import sync_playwright
     pw = sync_playwright().start()
     # handle_sigint=False: Ctrl-C must not kill the browser, or the finally-logout can't run and the account locks
-    ctx = pw.chromium.launch_persistent_context(str(PROFILE), headless=False, viewport=None, handle_sigint=False)
+    ctx = pw.chromium.launch_persistent_context(str(PROFILE), headless=False, viewport=None, handle_sigint=False, no_viewport=True, args=["--window-size=1525,1000"])
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     page.goto(EFORMS_URL)
     return pw, ctx, page
@@ -3170,6 +3281,8 @@ def settings_problems(trust=None):
         v = _get(trust, path)
         if v and not Path(v).is_file():
             probs.append(f"{desc} not found: {v}")
+        elif v and path.startswith(("docs.", "files.trust_document")) and upload_type_problem(v):
+            probs.append(f"{desc}: {upload_type_problem(v)} (Settings)")
     if kind == "trust" and not (FORMS / "5320.23.pdf").is_file():
         probs.append("no 5320.23 template at forms/5320.23.pdf")
     for n, person in enumerate(other_rps(trust), 2):  # numbered, not named: these lines show on the menu's home screen
@@ -3186,10 +3299,26 @@ def settings_problems(trust=None):
 
 
 # ---------- Check my setup (menu: Settings > Check my setup; CLI: check-setup) ----------
-FILE_KINDS = {"eft": ((b"1.001:", b"1.01:", b"1.1:"), "an EBTS fingerprint file (they start with 1.001:)"),
+# EBTS: field 1.001 (2007+ numbering), 1.01 (older ANSI/NIST numbering, still accepted by eForms: a user's file, 2026-12),
+# or the XML encoding; a byte-order mark or whitespace before it is skipped (_check_file).
+FILE_KINDS = {"eft": ((b"1.001:", b"1.01:", b"1.1:", b"<"), "an EBTS fingerprint file (they start with 1.001: or 1.01:)"),
               "photo": ((b"\xff\xd8\xff", b"\x89PNG"), "a JPG or PNG picture"),
               "pdf": ((b"%PDF",), "a PDF")}
 CLOUD_FOLDERS = ("OneDrive", "iCloud", "Mobile Documents", "CloudStorage", "Dropbox", "Google Drive")
+# What eForms' document upload box (#file-upload: supporting documents, the trust document, an SBR's markings photo)
+# takes: its accept= list in a saved portal page (2026-10-22). No PNG. Anything else the portal refuses, and the step
+# then timed out waiting for the file to be listed (issue #16: .webp, .heic, .txt). Not the RP photo (#photoFile).
+UPLOAD_TYPES = (".doc", ".docx", ".docm", ".pdf", ".xls", ".xlsx", ".xlsm", ".ppt", ".pps", ".pptx", ".pptm",
+                ".jpg", ".jpeg", ".gif")
+
+
+def upload_type_problem(path):
+    """None if eForms takes this kind of file as a document, else why not (issue #16)."""
+    ext = Path(str(path)).suffix.lower()
+    if ext in UPLOAD_TYPES:
+        return None
+    what = f"{ext} files" if ext else "files without an extension (.pdf, .jpg ...)"
+    return f"eForms doesn't take {what}: use a PDF, JPG, GIF, Word, Excel or PowerPoint file"
 
 
 def template_problems(person=None, cleo=False):
@@ -3223,14 +3352,17 @@ def _online_only(st):
     return bool(attrs & (0x1000 | 0x40000 | 0x400000) or getattr(st, "st_flags", 0) & 0x40000000)  # macOS: SF_DATALESS
 
 
-def _check_file(label, value, kind=None):
+def _check_file(label, value, kind=None, upload=False):
     """(level, label, detail, path) for one file from the settings, or None when it isn't set (a missing setting is
-    reported with the other settings). Online-only files are not read (reading would download them)."""
+    reported with the other settings). Online-only files are not read (reading would download them). upload: it goes
+    through eForms' document upload box, so its type must be one eForms takes (UPLOAD_TYPES)."""
     if not str(value or "").strip():
         return None
     p = Path(value)
     if not p.is_file():
         return ("fail", label, "not found (choose it again in Settings)", str(p))
+    if upload and upload_type_problem(p):
+        return ("fail", label, f"{upload_type_problem(p)} (choose it again in Settings)", str(p))
     st = p.stat()
     if _online_only(st):
         return ("warn", label, "online-only (OneDrive/iCloud): set it to always stay on this device", str(p))
@@ -3238,12 +3370,13 @@ def _check_file(label, value, kind=None):
         return ("fail", label, "the file is empty", str(p))
     try:
         with p.open("rb") as f:
-            head = f.read(32)
+            head = f.read(64)
     except OSError as e:
         return ("fail", label, f"can't be read ({e.strerror or e})", str(p))
-    if head.startswith(b"\xef\xbb\xbf"):  # a UTF-8 byte-order mark: Notepad hides it, the file still starts "1.001:"
-        head = head[3:]
-    if kind and not head.lstrip().startswith(FILE_KINDS[kind][0]):
+    if kind == "eft":
+        head = head[3:] if head.startswith(b"\xef\xbb\xbf") else head
+        head = head.lstrip()
+    if kind and not head.startswith(FILE_KINDS[kind][0]):
         return ("warn", label, f"doesn't look like {FILE_KINDS[kind][1]}", str(p))
     size = f"{st.st_size / 1e6:.1f} MB" if st.st_size >= 1e6 else f"{max(1, round(st.st_size / 1e3))} KB"
     return ("ok", label, f"found, {size}", str(p))
@@ -3297,13 +3430,13 @@ def check_setup():
         return out + [("fail", "Settings", "no settings yet: choose Settings in the menu", str(DATA / "trust.yaml"))]
     trust = load_trust()
     kind = applicant_type(trust)
-    missing = [p for p in settings_problems(trust) if not re.search(r"not found|no 5320\.23 template", p)]
+    missing = [p for p in settings_problems(trust) if not re.search(r"not found|no 5320\.23 template|eForms doesn't take", p)]
     out.append(("fail", "Settings", "; ".join(missing), str(DATA / "trust.yaml")) if missing else
                ("ok", "Settings", f"complete ({'a trust' if kind == 'trust' else 'an individual'})", str(DATA / "trust.yaml")))
     f = trust.get("files") or {}
     files = [("Your fingerprint file", f.get("eft"), "eft"), ("Your photo", f.get("photo"), "photo")]
-    files += [("Trust document", f.get("trust_document"), "pdf")] if kind == "trust" else []
-    files += [(f"Supporting document {i}", d.get("path"), None) for i, d in enumerate(trust.get("docs") or [], 1)]
+    files += [("Trust document", f.get("trust_document"), "pdf", True)] if kind == "trust" else []
+    files += [(f"Supporting document {i}", d.get("path"), None, True) for i, d in enumerate(trust.get("docs") or [], 1)]
     out += [c for c in (_check_file(*x) for x in files) if c]
     for n, person in enumerate([None] + other_rps(trust) if kind == "trust" else [], 1):
         who = "Your" if person is None else f"Responsible person {n}:"
@@ -3430,9 +3563,11 @@ def _row_context(trust, item):
         ctx["model"] = item["model"].strip()
     if is_nfa_row(item):  # an SBR etc.: the receiver's own maker/model, typed as "not in the list" (see mapping.yaml)
         photo = item.get("photo", "").strip()
+        # its own documents only: the settings' docs describe making a suppressor (issue #19)
+        own = row_documents(item) + ([{"path": photo, "description": "PHOTO OF RECEIVER MARKINGS"}] if photo else [])
         ctx.update({"model": item["model"] or "N/A", "description": item.get("description", ""),
-                    "docs": ctx["docs"] + ([{"doc_path": photo, "doc_desc": "PHOTO OF RECEIVER MARKINGS",
-                                             "doc_file": json.dumps(Path(photo).name)}] if photo else [])})
+                    "docs": [{"doc_path": d["path"], "doc_desc": d["description"], "doc_file": json.dumps(Path(d["path"]).name)}
+                             for d in own]})
     ctx.update({"nfa": "yes" if is_nfa_row(item) else "", "product_type": (item.get("type") or "SILENCER").upper(),
                 "mfr_code": item.get("mfr_code") or ("" if is_nfa_row(item) else "FMI"), "_found": {}, "mfr_country": _mfr_country(item.get("mfr_country")),
                 "unit": item.get("unit") or "CALIBER", "barrel_length": item.get("barrel_length", "")})
@@ -3732,6 +3867,26 @@ _current_step = ""
 _recent_steps = []  # the last steps run (with their values), saved with a failing page
 
 
+def _point_at(page, sel=None):
+    """Before a step you do yourself (typing the SSN, issue #3): bring the browser to the front, scroll the field into
+    view and put the cursor in it, then ring the terminal bell. Never types anything. A field that isn't there (or a
+    browser that won't come to the front) is ignored: the prompt says what to do either way."""
+    try:
+        page.bring_to_front()
+        if sel:
+            loc = page.locator(f"{sel} >> visible=true")
+            if loc.count():  # not there: no 2 s wait for it
+                loc.first.scroll_into_view_if_needed(timeout=2000)
+                loc.first.focus(timeout=2000)
+    except Exception:
+        pass
+    try:
+        sys.stdout.write("\a")
+        sys.stdout.flush()
+    except Exception:
+        pass
+
+
 def _run_steps(page, steps, ctx_vals, dry, bad, skip_tags=()):
     """Execute mapping steps. Raises on failure; read-back mismatches are appended to `bad`.
     Steps whose `tag` is in skip_tags are left out (e.g. tag: ssn with --skip-ssn). With dry, page may be None."""
@@ -3811,7 +3966,9 @@ def _run_steps(page, steps, ctx_vals, dry, bad, skip_tags=()):
         elif act == "upload":
             loc.set_input_files({"name": name, "mimeType": mimetypes.guess_type(path.name)[0] or "application/octet-stream",
                                  "buffer": path.read_bytes()})
-        elif act == "pause": ask(f"  >> {str(s.get('note', 'Do this step manually in the browser')).format(**ctx_vals)} then press Enter... ")
+        elif act == "pause":
+            _point_at(page, s.get("focus"))
+            ask(f"  >> {str(s.get('note', 'Do this step manually in the browser')).format(**ctx_vals)} then press Enter... ")
         elif act == "expect":  # compare a read-only field against the intended value; never changes anything
             got = str(loc.count()) if s.get("count") else _shown_value(loc)  # count: how many elements match
             # exact: whole-value match (e.g. citizenship "US", which a token match would also find in "NON-US")

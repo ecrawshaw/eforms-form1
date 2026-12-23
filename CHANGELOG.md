@@ -18,6 +18,98 @@ changed. Without Git, download the new release's ZIP and copy your `data`, `form
   and stamped on 5320.23 item 4c. Rows without one use the model in Settings, as before. With an inventory server,
   this needs server API 5 (the version that holds SBRs).
 
+### Fixed
+- Copying the inventory back from a server keeps a suppressor's own model (it was dropped, so the Form 1 would have
+  used the model in Settings).
+
+## 1.7.6 (2026-12-22)
+
+### Fixed
+- **An SBR, SBS or AOW no longer gets your suppressor documents** ([#19](https://github.com/SK360/eforms-form1/issues/19),
+  thanks ajtish). The supporting documents in Settings used to be uploaded with every Form 1, so an SBR was sent
+  with the paperwork for making a suppressor. They now go with suppressors only. **If you have an SBR queued and did
+  want a document sent with it, add it to that SBR (below).**
+- **An SBR's description can be 100 characters at most** (it was 120). The Form 1 PDF eForms makes prints only the
+  first 100, as already fixed for suppressors in 1.6.2. A queued SBR with a longer one must be shortened before filing.
+
+### New
+- **Each SBR, SBS or AOW can have its own documents.** Optional: choose them when you add it, or later with Edit or
+  remove a queued item > Change its documents. Files eForms won't take (wrong type, over 3 MB, more than 10) are
+  caught right there. The markings photo works as before.
+- The confirmation before filing says which documents go with each SBR and with the suppressors.
+- **Remove several queued items at once.** Edit or remove a queued item > **Several at once** now also offers **Remove
+  them from the queue**: tick them (space ticks one, `a` ticks all), check the list of serials, confirm. Pending,
+  filed and approved items can't be removed.
+
+### Inventory server
+- Update the server too if you use one (`atf-server update`): an older server can't hold an SBR's own documents, and
+  the helper says so instead of losing them. Everything else keeps working with it. The documents themselves stay on
+  your computer; the server only keeps where they are, so file that SBR from the computer that has them.
+
+### Tested
+- In the automatic tests. **Not yet tried on eForms: an SBR filed with its own documents.** If you're the first, do a
+  practice run (Advanced > Practice run) and check its documents on eForms before filing.
+
+## 1.7.5 (2026-12-11)
+
+### Fixed
+- **Files eForms won't take are caught at the start** ([#16](https://github.com/SK360/eforms-form1/issues/16),
+  thanks gtr47). eForms' document upload only accepts PDF, JPG, GIF, Word, Excel and PowerPoint files (not PNG,
+  WEBP, HEIC or TXT). A supporting document of another type used to be refused by eForms, and after a 30-second
+  wait the filing stopped with an unclear message. Now Settings won't take such a file, and Check my setup and the
+  home screen say which one needs replacing. Filing doesn't start until it's replaced. The same check covers the
+  trust document and an SBR's markings photo.
+
+### New
+- **Typing your SSN is easier** ([#3](https://github.com/SK360/eforms-form1/issues/3), thanks ajtish and gtr47).
+  When the helper pauses for your SSN, the browser comes to the front, scrolls to the SSN box and puts the cursor
+  in it, and the terminal beeps. The helper still never types the SSN.
+
+### Tested
+- In the automatic tests on Mac, Windows and Linux. Not yet tried on eForms: the SSN pause (the SSN box's name
+  comes from a saved portal page).
+
+## 1.7.4 (2026-12-11)
+
+### Fixed
+- **The eForms browser window can be resized, and the page fills it** ([#18](https://github.com/SK360/eforms-form1/pull/18),
+  thanks Erik). The page inside the window was always 1280×720, whatever size the window was, so parts of eForms
+  were cut off and making the window bigger didn't help. The page now follows the window, and the window opens at
+  1525×1000 (shrunk to fit a smaller screen), so typing the SSN and checking the pages is easier.
+
+### Tested
+- In the automatic tests on Windows and Linux, and on a Mac: the page follows the window when it's resized, and a
+  window too big for the screen is fitted to it. Not yet tried on a small Windows laptop screen.
+
+## 1.7.3 (2026-12-08)
+
+### New
+- **Edit several queued items at once** ([#15](https://github.com/SK360/eforms-form1/pull/15), thanks Connor).
+  **Edit or remove a queued item** now starts with **Several at once** when two or more are queued: tick the ones to
+  change (`a` ticks all), choose the caliber or the overall length, type the new value once, check the table of each
+  one's current and new value, and confirm. For example, ten suppressors queued as `9mm` that should say `9` are
+  fixed in one go. Filed and approved items still can't be changed. On this computer, either every ticked item
+  changes or none does. With the inventory server, each item is saved on its own, and any that couldn't be (changed
+  on another device, server unreachable) are named in red; the others are saved.
+
+### Fixed
+- **Committing on Windows** (for people working on the code): the personal-data check run before each commit
+  crashed on a Windows console while printing ✔ or ✖, which blocked every commit even when nothing was found.
+
+### Tested
+- In the automatic tests on Mac, Windows and Linux. Not yet tried with a real inventory server.
+
+## 1.7.2 (2026-12-07)
+
+### Fixed
+- **Check my setup no longer warns about valid fingerprint files that use the older numbering.** Some EBTS (.eft)
+  files start with `1.01:` instead of `1.001:`. eForms accepts them, but Check my setup said "doesn't look like an EBTS
+  fingerprint file". It now accepts both, plus the XML version and a file with a byte-order mark or blank line at
+  the start. The warning never stopped filing, and eForms' own "Valid EBTS Package" check is unchanged.
+
+### Tested
+- In the automatic tests on Mac, Windows and Linux, including the first bytes of a user's real file of that kind.
+
 ## 1.7.1 (2026-11-29)
 
 ### Fixed
